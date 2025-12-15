@@ -48,7 +48,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "redis", "~> 5.0"
 
 # Background job processing with Sidekiq
-gem "sidekiq", "~> 8.0"
+gem "sidekiq", "~> 8.1"
 
 # pgvector support for vector similarity search
 gem "neighbor", "~> 0.5"
