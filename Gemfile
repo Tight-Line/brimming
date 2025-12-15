@@ -69,7 +69,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 # Active Storage validations [https://github.com/igorkasyanchuk/active_storage_validations]
-gem "active_storage_validations", "~> 2.0"
+gem "active_storage_validations", "~> 3.0"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
