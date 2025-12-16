@@ -1,0 +1,125 @@
+suite: test postgresql templates
+templates:
+  - templates/postgresql/statefulset.yaml
+  - templates/postgresql/service.yaml
+  - templates/postgresql/secret.yaml
+  - templates/postgresql/configmap-init.yaml
+tests:
+  - it: should render statefulset when postgresql.enabled=true
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - template: templates/postgresql/statefulset.yaml
+        isKind:
+          of: StatefulSet
+      - template: templates/postgresql/statefulset.yaml
+        equal:
+          path: metadata.name
+          value: RELEASE-NAME-brimming-postgresql
+
+  - it: should use pgvector image
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - template: templates/postgresql/statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: pgvector/pgvector:pg17
+
+  - it: should allow custom image tag
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: test-pg-pass
+      postgresql.image.tag: pg16
+    asserts:
+      - template: templates/postgresql/statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: pgvector/pgvector:pg16
+
+  - it: should create headless service
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - template: templates/postgresql/service.yaml
+        isKind:
+          of: Service
+      - template: templates/postgresql/service.yaml
+        equal:
+          path: spec.clusterIP
+          value: None
+
+  - it: should create secret with password
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: my-pg-password
+    asserts:
+      - template: templates/postgresql/secret.yaml
+        isKind:
+          of: Secret
+      - template: templates/postgresql/secret.yaml
+        equal:
+          path: stringData.password
+          value: my-pg-password
+
+  - it: should not create secret when existingSecret is set
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.existingSecret: my-existing-secret
+    asserts:
+      - template: templates/postgresql/secret.yaml
+        hasDocuments:
+          count: 0
+
+  - it: should create init configmap with extensions
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - template: templates/postgresql/configmap-init.yaml
+        isKind:
+          of: ConfigMap
+      - template: templates/postgresql/configmap-init.yaml
+        matchRegex:
+          path: data["init.sql"]
+          pattern: "CREATE EXTENSION IF NOT EXISTS vector"
+      - template: templates/postgresql/configmap-init.yaml
+        matchRegex:
+          path: data["init.sql"]
+          pattern: "CREATE EXTENSION IF NOT EXISTS pg_trgm"
+
+  - it: should set correct storage size
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: true
+      postgresql.auth.password: test-pg-pass
+      postgresql.storage.size: 50Gi
+    asserts:
+      - template: templates/postgresql/statefulset.yaml
+        equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 50Gi
+
+  - it: should not render when postgresql.enabled=false
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: false
+      externalPostgresql.host: external-pg.example.com
+      externalPostgresql.password: ext-pass
+    asserts:
+      - template: templates/postgresql/statefulset.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/postgresql/service.yaml
+        hasDocuments:
+          count: 0

@@ -1,0 +1,51 @@
+Brimming has been installed!
+
+{{- if .Values.ingress.enabled }}
+Application URL:
+{{- range $host := .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ (first $host.paths).path }}
+{{- end }}
+{{- else if contains "NodePort" .Values.app.service.type }}
+Get the application URL by running these commands:
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "brimming.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.app.service.type }}
+Get the application URL by running these commands:
+  NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+  kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "brimming.fullname" . }}
+{{- else if contains "ClusterIP" .Values.app.service.type }}
+Get the application URL by running these commands:
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "brimming.name" . }},app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=app" -o jsonpath="{.items[0].metadata.name}")
+  export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+  echo "Visit http://127.0.0.1:8080 to use your application"
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+{{- end }}
+
+Components deployed:
+  - App (Rails web server): {{ .Values.app.replicaCount }} replica(s)
+  - Worker (Sidekiq): {{ .Values.worker.replicaCount }} replica(s)
+{{- if .Values.postgresql.enabled }}
+  - PostgreSQL: Internal (pgvector/pgvector:{{ .Values.postgresql.image.tag }})
+{{- else }}
+  - PostgreSQL: External ({{ .Values.externalPostgresql.host }}:{{ .Values.externalPostgresql.port }})
+{{- end }}
+{{- if .Values.valkey.enabled }}
+  - Valkey: Internal
+{{- else }}
+  - Valkey: External ({{ .Values.externalValkey.host }}:{{ .Values.externalValkey.port }})
+{{- end }}
+{{- if .Values.firecrawl.enabled }}
+  - Firecrawl: Enabled ({{ .Values.firecrawl.replicaCount }} replica(s))
+{{- end }}
+
+{{- if .Values.postgresql.enabled }}
+
+PostgreSQL connection:
+  Host: {{ include "brimming.postgresql.host" . }}
+  Port: 5432
+  Database: {{ .Values.postgresql.auth.database }}
+  Username: {{ .Values.postgresql.auth.username }}
+{{- end }}
+
+For more information, visit: https://github.com/tightline/brimming

@@ -1,0 +1,24 @@
+{{- if .Values.postgresql.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "brimming.fullname" . }}-postgresql-init
+  labels:
+    {{- include "brimming.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgresql
+data:
+  init.sql: |
+    -- Create the brimming schema for app tables
+    CREATE SCHEMA IF NOT EXISTS brimming;
+
+    -- Grant usage to the brimming user
+    GRANT ALL ON SCHEMA brimming TO {{ .Values.postgresql.auth.username }};
+
+    -- Set default privileges so new tables are accessible
+    ALTER DEFAULT PRIVILEGES IN SCHEMA brimming GRANT ALL ON TABLES TO {{ .Values.postgresql.auth.username }};
+    ALTER DEFAULT PRIVILEGES IN SCHEMA brimming GRANT ALL ON SEQUENCES TO {{ .Values.postgresql.auth.username }};
+
+    -- Enable required extensions (pgvector image has these available)
+    CREATE EXTENSION IF NOT EXISTS vector;
+    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+{{- end }}

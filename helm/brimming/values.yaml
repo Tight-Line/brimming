@@ -1,0 +1,302 @@
+# =============================================================================
+# BRIMMING HELM CHART VALUES
+# =============================================================================
+# Use `~` (null) for nested values you want users to override without defaults
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Global Settings
+# -----------------------------------------------------------------------------
+global:
+  imageRegistry: ""
+
+# -----------------------------------------------------------------------------
+# Application Image
+# -----------------------------------------------------------------------------
+image:
+  repository: ghcr.io/tightline/brimming
+  tag: ""  # Defaults to Chart.appVersion
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# -----------------------------------------------------------------------------
+# Rails Application (app)
+# -----------------------------------------------------------------------------
+app:
+  replicaCount: 2
+
+  resources: ~
+  # Example:
+  #   requests:
+  #     cpu: 250m
+  #     memory: 512Mi
+  #   limits:
+  #     cpu: 1000m
+  #     memory: 1Gi
+
+  livenessProbe:
+    httpGet:
+      path: /up
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+
+  readinessProbe:
+    httpGet:
+      path: /up
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: ~
+
+  podSecurityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+
+# -----------------------------------------------------------------------------
+# Sidekiq Worker
+# -----------------------------------------------------------------------------
+worker:
+  replicaCount: 1
+
+  resources: ~
+  # Example:
+  #   requests:
+  #     cpu: 100m
+  #     memory: 256Mi
+  #   limits:
+  #     cpu: 500m
+  #     memory: 512Mi
+
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: ~
+
+# -----------------------------------------------------------------------------
+# Service Account
+# -----------------------------------------------------------------------------
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+# -----------------------------------------------------------------------------
+# Ingress
+# -----------------------------------------------------------------------------
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: brimming.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+    # - secretName: brimming-tls
+    #   hosts:
+    #     - brimming.example.com
+
+# -----------------------------------------------------------------------------
+# Rails Configuration
+# -----------------------------------------------------------------------------
+rails:
+  # Required - Rails secret key base
+  secretKeyBase: ""
+  existingSecret: ""
+  existingSecretKey: "secret-key-base"
+
+  # Application base URL (used for links in emails, etc.)
+  baseUrl: "https://brimming.example.com"
+
+  # Additional environment variables
+  env:
+    RAILS_ENV: production
+    RAILS_LOG_TO_STDOUT: "true"
+    RAILS_MAX_THREADS: "5"
+
+# Active Record Encryption (optional but recommended for production)
+encryption:
+  primaryKey: ""
+  deterministicKey: ""
+  keyDerivationSalt: ""
+  existingSecret: ""
+  existingSecretKeys:
+    primaryKey: "primary-key"
+    deterministicKey: "deterministic-key"
+    keyDerivationSalt: "key-derivation-salt"
+
+# SMTP Configuration (optional)
+smtp:
+  enabled: false
+  host: ""
+  port: 587
+  tls: ""  # "true", "false", or "" (auto)
+  user: ""
+  password: ""
+  auth: "plain"  # plain, login, cram_md5
+  domain: ""
+  from: "noreply@brimming.example.com"
+  existingSecret: ""
+  existingSecretKeys:
+    user: "smtp-user"
+    password: "smtp-password"
+
+# -----------------------------------------------------------------------------
+# PostgreSQL - Internal (Custom StatefulSet)
+# -----------------------------------------------------------------------------
+postgresql:
+  enabled: true
+
+  image:
+    repository: pgvector/pgvector
+    tag: pg17
+    pullPolicy: IfNotPresent
+
+  auth:
+    database: brimming
+    username: brimming
+    password: ""  # Required if existingSecret not set
+    existingSecret: ""
+    existingSecretKey: "password"
+
+  storage:
+    size: 10Gi
+    storageClass: ~  # Use cluster default
+
+  resources: ~
+  # Example:
+  #   requests:
+  #     cpu: 100m
+  #     memory: 256Mi
+  #   limits:
+  #     cpu: 1000m
+  #     memory: 1Gi
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: ~
+
+# External PostgreSQL (when postgresql.enabled=false)
+externalPostgresql:
+  host: ""
+  port: 5432
+  database: "brimming"
+  username: "brimming"
+  password: ""
+  existingSecret: ""
+  existingSecretKey: "password"
+
+# -----------------------------------------------------------------------------
+# Valkey (Redis-compatible) - Internal Subchart
+# -----------------------------------------------------------------------------
+valkey:
+  enabled: true
+
+  # Values passed to the valkey subchart
+  # See: https://github.com/valkey-io/valkey-helm
+  image:
+    repository: valkey/valkey
+    tag: "9.0.0"
+
+  # Auth config (subchart requires this to be set)
+  auth:
+    enabled: false
+
+  # Storage config (uses subchart's storage section)
+  storage:
+    requestedSize: 1Gi
+    className: ~
+
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# External Valkey/Redis (when valkey.enabled=false)
+externalValkey:
+  host: ""
+  port: 6379
+  password: ""
+  database: 0
+  existingSecret: ""
+  existingSecretKey: "password"
+  tls:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Firecrawl - Optional Web Scraper
+# -----------------------------------------------------------------------------
+firecrawl:
+  enabled: false
+
+  image:
+    repository: ghcr.io/mendableai/firecrawl
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  replicaCount: 1
+  workersPerQueue: 4
+
+  # Firecrawl uses Valkey database 1 (separate from Rails which uses 0)
+  valkeyDatabase: 1
+
+  # API authentication (optional for self-hosted)
+  testApiKey: "fc-dev"
+  useDbAuthentication: "false"
+
+  service:
+    type: ClusterIP
+    port: 3002
+
+  resources: ~
+
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: ~
+
+# -----------------------------------------------------------------------------
+# Pod Disruption Budget
+# -----------------------------------------------------------------------------
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# -----------------------------------------------------------------------------
+# Network Policy (optional)
+# -----------------------------------------------------------------------------
+networkPolicy:
+  enabled: false

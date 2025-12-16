@@ -1,0 +1,89 @@
+{{- if .Values.firecrawl.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "brimming.fullname" . }}-firecrawl
+  labels:
+    {{- include "brimming.labels" . | nindent 4 }}
+    app.kubernetes.io/component: firecrawl
+spec:
+  replicas: {{ .Values.firecrawl.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "brimming.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: firecrawl
+  template:
+    metadata:
+      {{- with .Values.firecrawl.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "brimming.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: firecrawl
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: firecrawl
+          image: "{{ .Values.firecrawl.image.repository }}:{{ .Values.firecrawl.image.tag }}"
+          imagePullPolicy: {{ .Values.firecrawl.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3002
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3002"
+            - name: HOST
+              value: "0.0.0.0"
+            - name: NUM_WORKERS_PER_QUEUE
+              value: {{ .Values.firecrawl.workersPerQueue | quote }}
+            - name: REDIS_URL
+              value: {{ include "brimming.firecrawl.redisUrl" . | quote }}
+            - name: REDIS_RATE_LIMIT_URL
+              value: {{ include "brimming.firecrawl.redisUrl" . | quote }}
+            - name: NUQ_DATABASE_URL
+              value: "postgres://{{ include "brimming.postgresql.username" . }}:$(DB_PASS)@{{ include "brimming.postgresql.host" . }}:{{ include "brimming.postgresql.port" . }}/{{ include "brimming.postgresql.database" . }}"
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "brimming.postgresql.secretName" . }}
+                  key: {{ include "brimming.postgresql.secretKey" . }}
+            - name: USE_DB_AUTHENTICATION
+              value: {{ .Values.firecrawl.useDbAuthentication | quote }}
+            - name: TEST_API_KEY
+              value: {{ .Values.firecrawl.testApiKey | quote }}
+            - name: ALLOW_LOCAL_WEBHOOKS
+              value: "true"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          {{- with .Values.firecrawl.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.firecrawl.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.firecrawl.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.firecrawl.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

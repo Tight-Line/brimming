@@ -1,0 +1,36 @@
+suite: test external valkey configuration
+templates:
+  - templates/configmap.yaml
+tests:
+  - it: should use internal valkey host when valkey.enabled=true
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      valkey.enabled: true
+    asserts:
+      - equal:
+          path: data.REDIS_URL
+          value: redis://RELEASE-NAME-brimming-valkey:6379/0
+
+  - it: should use external valkey host when valkey.enabled=false
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      valkey.enabled: false
+      externalValkey.host: redis.example.com
+      externalValkey.port: 6380
+      externalValkey.database: 2
+    asserts:
+      - equal:
+          path: data.REDIS_URL
+          value: redis://redis.example.com:6380/2
+
+  - it: should fail when valkey disabled and no external host
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      valkey.enabled: false
+      externalValkey.host: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: "externalValkey.host is required when valkey.enabled=false"

@@ -1,0 +1,6 @@
+dependencies:
+- name: valkey
+  repository: https://valkey.io/valkey-helm/
+  version: 0.1.0
+digest: sha256:67590571cbb552a0bc1469d5608b6358b2d166eece3a30b21a3143a8d4a1c694
+generated: "2025-12-15T23:40:20.574093-05:00"
