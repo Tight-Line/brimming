@@ -28,6 +28,18 @@ spec:
       serviceAccountName: {{ include "brimming.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.app.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: fix-permissions
+          image: {{ include "brimming.image" . }}
+          command: ['sh', '-c', 'chmod 1777 /tmp && chmod 1777 /rails/tmp']
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: rails-tmp
+              mountPath: /rails/tmp
       containers:
         - name: worker
           securityContext:

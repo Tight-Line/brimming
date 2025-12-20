@@ -18,7 +18,7 @@ data:
     ALTER DEFAULT PRIVILEGES IN SCHEMA brimming GRANT ALL ON TABLES TO {{ .Values.postgresql.auth.username }};
     ALTER DEFAULT PRIVILEGES IN SCHEMA brimming GRANT ALL ON SEQUENCES TO {{ .Values.postgresql.auth.username }};
 
-    -- Enable required extensions (pgvector image has these available)
-    CREATE EXTENSION IF NOT EXISTS vector;
-    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+    -- Enable required extensions in public schema (pgvector image has these available)
+    CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;
+    CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public;
 {{- end }}

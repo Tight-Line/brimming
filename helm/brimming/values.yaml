@@ -225,17 +225,20 @@ valkey:
   # Values passed to the valkey subchart
   # See: https://github.com/valkey-io/valkey-helm
   image:
+    registry: docker.io
     repository: valkey/valkey
     tag: "9.0.0"
 
-  # Auth config (subchart requires this to be set)
+  # Auth config
   auth:
     enabled: false
 
-  # Storage config (uses subchart's storage section)
-  storage:
+  # Persistent storage config
+  dataStorage:
+    enabled: true
     requestedSize: 1Gi
-    className: ~
+    className: ""  # Use cluster default storage class
+    keepPvc: true  # Preserve data on helm uninstall
 
   resources:
     limits:
@@ -263,7 +266,7 @@ firecrawl:
   enabled: false
 
   image:
-    repository: ghcr.io/mendableai/firecrawl
+    repository: ghcr.io/firecrawl/firecrawl
     tag: latest
     pullPolicy: IfNotPresent
 

@@ -33,12 +33,27 @@ spec:
       serviceAccountName: {{ include "brimming.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.app.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: fix-permissions
+          image: {{ include "brimming.image" . }}
+          command: ['sh', '-c', 'chmod 1777 /tmp && chmod 1777 /rails/tmp']
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: rails-tmp
+              mountPath: /rails/tmp
       containers:
         - name: app
           securityContext:
             {{- toYaml .Values.app.containerSecurityContext | nindent 12 }}
           image: {{ include "brimming.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # Bypass Thruster and run Rails directly (k8s has ingress for SSL/caching)
+          command: ["./bin/rails"]
+          args: ["server", "-p", "3000", "-b", "0.0.0.0"]
           ports:
             - name: http
               containerPort: 3000
