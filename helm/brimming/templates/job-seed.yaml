@@ -70,20 +70,23 @@ spec:
             {{- toYaml .Values.app.containerSecurityContext | nindent 12 }}
           image: {{ include "brimming.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["./bin/rails", "runner"]
+          command: ['sh', '-c']
           args:
             - |
-              if User.exists?
-                puts "Users already exist, skipping seed"
-              else
-                User.create!(
-                  email: 'admin@example.com',
-                  password: 'password123',
-                  password_confirmation: 'password123',
-                  admin: true
-                )
-                puts "Admin user created: admin@example.com"
-              end
+              ./bin/rails runner "
+                if User.exists?
+                  puts 'Users already exist, skipping seed'
+                else
+                  User.create!(
+                    email: 'admin@example.com',
+                    username: 'admin',
+                    password: 'password123',
+                    password_confirmation: 'password123',
+                    role: :admin
+                  )
+                  puts 'Admin user created: admin@example.com'
+                end
+              "
           envFrom:
             - configMapRef:
                 name: {{ include "brimming.fullname" . }}

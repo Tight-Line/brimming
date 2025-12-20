@@ -262,6 +262,9 @@ externalValkey:
 # -----------------------------------------------------------------------------
 # Firecrawl - Optional Web Scraper
 # -----------------------------------------------------------------------------
+# NOTE: Firecrawl support is incomplete. The deployment templates exist but
+# Firecrawl requires RabbitMQ which is not yet included in this chart.
+# Leave disabled until RabbitMQ integration is added.
 firecrawl:
   enabled: false
 

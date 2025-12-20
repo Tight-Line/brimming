@@ -64,8 +64,14 @@ spec:
             {{- toYaml .Values.app.containerSecurityContext | nindent 12 }}
           image: {{ include "brimming.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["./bin/rails"]
-          args: ["db:prepare"]
+          command: ['sh', '-c']
+          args:
+            - |
+              # db:prepare runs db:seed on fresh databases, which we don't want
+              # Instead: create database if needed, load schema, then run migrations
+              ./bin/rails db:create 2>/dev/null || true
+              ./bin/rails db:schema:load 2>/dev/null || true
+              ./bin/rails db:migrate
           envFrom:
             - configMapRef:
                 name: {{ include "brimming.fullname" . }}
