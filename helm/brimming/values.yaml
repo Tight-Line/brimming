@@ -144,6 +144,15 @@ rails:
     RAILS_LOG_TO_STDOUT: "true"
     RAILS_MAX_THREADS: "5"
 
+# Initial admin account (created on fresh install only)
+# IMPORTANT: Change these values in production!
+seedAdmin:
+  email: "admin@example.com"
+  username: "admin"
+  # If password is empty, a random 24-character password will be generated
+  # and displayed in the seed job logs
+  password: ""
+
 # Active Record Encryption (optional but recommended for production)
 encryption:
   primaryKey: ""
@@ -269,7 +278,7 @@ firecrawl:
   enabled: false
 
   image:
-    repository: ghcr.io/firecrawl/firecrawl
+    repository: ghcr.io/mendableai/firecrawl
     tag: latest
     pullPolicy: IfNotPresent
 

@@ -77,20 +77,29 @@ spec:
                 if User.exists?
                   puts 'Users already exist, skipping seed'
                 else
+                  password = ENV['SEED_ADMIN_PASSWORD'].presence || SecureRandom.alphanumeric(24)
                   User.create!(
-                    email: 'admin@example.com',
-                    username: 'admin',
-                    password: 'password123',
-                    password_confirmation: 'password123',
+                    email: ENV['SEED_ADMIN_EMAIL'],
+                    username: ENV['SEED_ADMIN_USERNAME'],
+                    password: password,
+                    password_confirmation: password,
                     role: :admin
                   )
-                  puts 'Admin user created: admin@example.com'
+                  puts \"Admin user created: #{ENV['SEED_ADMIN_EMAIL']}\"
+                  puts \"Password: #{password}\" if ENV['SEED_ADMIN_PASSWORD'].blank?
+                  puts 'IMPORTANT: Save this password now - it will not be shown again!' if ENV['SEED_ADMIN_PASSWORD'].blank?
                 end
               "
           envFrom:
             - configMapRef:
                 name: {{ include "brimming.fullname" . }}
           env:
+            - name: SEED_ADMIN_EMAIL
+              value: {{ .Values.seedAdmin.email | quote }}
+            - name: SEED_ADMIN_USERNAME
+              value: {{ .Values.seedAdmin.username | quote }}
+            - name: SEED_ADMIN_PASSWORD
+              value: {{ .Values.seedAdmin.password | quote }}
             - name: SECRET_KEY_BASE
               valueFrom:
                 secretKeyRef:
