@@ -1,0 +1,64 @@
+suite: test worker deployment
+templates:
+  - templates/deployment-worker.yaml
+tests:
+  - it: should render deployment with correct name
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - isKind:
+          of: Deployment
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-brimming-worker
+
+  - it: should use same image as app
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      image.repository: my-registry/brimming
+      image.tag: "1.2.3"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: my-registry/brimming:1.2.3
+
+  - it: should run sidekiq command
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["bundle", "exec", "sidekiq"]
+
+  - it: should set MALLOC_ARENA_MAX for memory optimization
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MALLOC_ARENA_MAX
+            value: "2"
+
+  - it: should set correct replica count
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      worker.replicaCount: 3
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+
+  - it: should have worker component label
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: worker

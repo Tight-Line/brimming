@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "brimming.fullname" . }}
+  labels:
+    {{- include "brimming.labels" . | nindent 4 }}
+data:
+  DB_HOST: {{ include "brimming.postgresql.host" . | quote }}
+  DB_PORT: {{ include "brimming.postgresql.port" . | quote }}
+  DB_USER: {{ include "brimming.postgresql.username" . | quote }}
+  DB_NAME: {{ include "brimming.postgresql.database" . | quote }}
+  REDIS_URL: {{ include "brimming.redisUrl" . | quote }}
+  BRIMMING_BASE_URL: {{ .Values.rails.baseUrl | quote }}
+  {{- range $key, $value := .Values.rails.env }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  {{- if .Values.smtp.enabled }}
+  SMTP_HOST: {{ .Values.smtp.host | quote }}
+  SMTP_PORT: {{ .Values.smtp.port | quote }}
+  {{- if .Values.smtp.tls }}
+  SMTP_TLS: {{ .Values.smtp.tls | quote }}
+  {{- end }}
+  {{- if .Values.smtp.auth }}
+  SMTP_AUTH: {{ .Values.smtp.auth | quote }}
+  {{- end }}
+  {{- if .Values.smtp.domain }}
+  SMTP_DOMAIN: {{ .Values.smtp.domain | quote }}
+  {{- end }}
+  MAILER_FROM: {{ .Values.smtp.from | quote }}
+  {{- end }}

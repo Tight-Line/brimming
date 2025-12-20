@@ -112,9 +112,9 @@ See @docs/firecrawl-setup.md
 
 See @docs/phases.md for full roadmap.
 
-**Completed**: Setup, Core Models, Auth, Q&A, Spaces, UI, LDAP SSO, Search, Articles, Bookmarks, RAG/Chunking
+**Completed**: Setup, Core Models, Auth, Q&A, Spaces, UI, LDAP SSO, Search, Articles, Bookmarks, RAG/Chunking, Helm Chart
 **In Progress**: Email digests, Q&A Wizard enhancements
-**Not Started**: REST API, MCP Server, Helm Chart, Social SSO
+**Not Started**: REST API, MCP Server, Social SSO
 
 ---
 

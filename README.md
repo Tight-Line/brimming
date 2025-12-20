@@ -115,7 +115,7 @@ We require 100% test coverage for all code.
 | `make lint-fix` | Auto-fix lint issues |
 | `make security` | Run security scans |
 
-### Helm (Coming Soon)
+### Helm
 
 | Command | Description |
 |---------|-------------|
@@ -136,14 +136,31 @@ make ci  # Run full CI pipeline (lint, security, test, helm)
 docker-compose up -d
 ```
 
-### Kubernetes (Helm) - Coming Soon
+### Kubernetes (Helm)
 
 ```bash
+# Install with internal PostgreSQL and Valkey
 helm install brimming helm/brimming \
-  -f values.yaml \
+  --set rails.secretKeyBase="$(openssl rand -hex 64)" \
+  --set postgresql.auth.password="$(openssl rand -hex 32)" \
+  -n brimming \
+  --create-namespace
+
+# Or use custom values file
+helm install brimming helm/brimming \
+  -f my-values.yaml \
   -n brimming \
   --create-namespace
 ```
+
+The Helm chart supports:
+- Internal or external PostgreSQL (with pgvector)
+- Internal Valkey subchart or external Redis
+- Horizontal Pod Autoscaling
+- Ingress with TLS
+- Pod Disruption Budget for high availability
+
+See `helm/brimming/values.yaml` for all configuration options.
 
 ## Configuration
 

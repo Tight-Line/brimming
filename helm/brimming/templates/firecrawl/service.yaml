@@ -1,0 +1,19 @@
+{{- if .Values.firecrawl.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "brimming.fullname" . }}-firecrawl
+  labels:
+    {{- include "brimming.labels" . | nindent 4 }}
+    app.kubernetes.io/component: firecrawl
+spec:
+  type: {{ .Values.firecrawl.service.type }}
+  ports:
+    - port: {{ .Values.firecrawl.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "brimming.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: firecrawl
+{{- end }}

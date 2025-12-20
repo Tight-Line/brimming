@@ -1,0 +1,73 @@
+suite: test external postgresql configuration
+templates:
+  - templates/configmap.yaml
+  - templates/secret.yaml
+  - templates/deployment-app.yaml
+tests:
+  - it: should use external postgresql host when postgresql.enabled=false
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: false
+      externalPostgresql.host: external-pg.example.com
+      externalPostgresql.port: 5433
+      externalPostgresql.database: mydb
+      externalPostgresql.username: myuser
+      externalPostgresql.password: mypassword
+    asserts:
+      - template: templates/configmap.yaml
+        equal:
+          path: data.DB_HOST
+          value: external-pg.example.com
+      - template: templates/configmap.yaml
+        equal:
+          path: data.DB_PORT
+          value: "5433"
+      - template: templates/configmap.yaml
+        equal:
+          path: data.DB_NAME
+          value: mydb
+      - template: templates/configmap.yaml
+        equal:
+          path: data.DB_USER
+          value: myuser
+
+  - it: should create external postgresql secret when password provided
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: false
+      externalPostgresql.host: external-pg.example.com
+      externalPostgresql.password: mypassword
+    asserts:
+      - template: templates/secret.yaml
+        containsDocument:
+          kind: Secret
+          apiVersion: v1
+          name: RELEASE-NAME-brimming-postgresql-external
+
+  - it: should use existing secret when specified
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: false
+      externalPostgresql.host: external-pg.example.com
+      externalPostgresql.existingSecret: my-pg-secret
+      externalPostgresql.existingSecretKey: pg-password
+    asserts:
+      - template: templates/deployment-app.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DB_PASS
+            valueFrom:
+              secretKeyRef:
+                name: my-pg-secret
+                key: pg-password
+
+  - it: should fail when postgresql disabled and no external host
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.enabled: false
+      externalPostgresql.host: ""
+    asserts:
+      - template: templates/configmap.yaml
+        failedTemplate:
+          errorMessage: "externalPostgresql.host is required when postgresql.enabled=false"

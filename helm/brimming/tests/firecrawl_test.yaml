@@ -1,0 +1,80 @@
+suite: test firecrawl optional component
+templates:
+  - templates/firecrawl/deployment.yaml
+  - templates/firecrawl/service.yaml
+tests:
+  - it: should not render when firecrawl.enabled=false
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      firecrawl.enabled: false
+    asserts:
+      - template: templates/firecrawl/deployment.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/firecrawl/service.yaml
+        hasDocuments:
+          count: 0
+
+  - it: should render deployment when firecrawl.enabled=true
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      firecrawl.enabled: true
+    asserts:
+      - template: templates/firecrawl/deployment.yaml
+        isKind:
+          of: Deployment
+      - template: templates/firecrawl/deployment.yaml
+        equal:
+          path: metadata.name
+          value: RELEASE-NAME-brimming-firecrawl
+
+  - it: should use correct firecrawl image
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      firecrawl.enabled: true
+    asserts:
+      - template: templates/firecrawl/deployment.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/mendableai/firecrawl:latest
+
+  - it: should use valkey database 1 for firecrawl
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      firecrawl.enabled: true
+    asserts:
+      - template: templates/firecrawl/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_URL
+            value: redis://RELEASE-NAME-brimming-valkey:6379/1
+
+  - it: should render service when firecrawl.enabled=true
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      firecrawl.enabled: true
+    asserts:
+      - template: templates/firecrawl/service.yaml
+        isKind:
+          of: Service
+      - template: templates/firecrawl/service.yaml
+        equal:
+          path: spec.ports[0].port
+          value: 3002
+
+  - it: should have firecrawl component label
+    set:
+      rails.secretKeyBase: test-secret-key
+      postgresql.auth.password: test-pg-pass
+      firecrawl.enabled: true
+    asserts:
+      - template: templates/firecrawl/deployment.yaml
+        equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: firecrawl

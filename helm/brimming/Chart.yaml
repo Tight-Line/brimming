@@ -1,0 +1,22 @@
+apiVersion: v2
+name: brimming
+description: A Stack Overflow-style Q&A platform with AI-powered search
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/tightline/brimming
+maintainers:
+  - name: Tight Line LLC
+    url: https://www.tightlinesoftware.com
+keywords:
+  - knowledge-base
+  - postgresql
+  - pgvector
+  - questions-and-answers
+  - rails
+
+dependencies:
+  - name: valkey
+    version: "~0.9.0"
+    repository: "https://valkey.io/valkey-helm/"
+    condition: valkey.enabled

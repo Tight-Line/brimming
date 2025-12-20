@@ -53,6 +53,22 @@ Content chunking, chunk embeddings, RAG query pipeline, citation support, prompt
 - [ ] Import from external FAQ sources
 - [ ] Special FAQ styling/badge in UI
 
+### Phase 18: Helm Chart Foundation `[x]`
+- [x] Chart structure with Chart.yaml, values.yaml, templates
+- [x] App deployment with replicas, HPA, health probes, PDB
+- [x] Sidekiq worker deployment with memory optimization
+- [x] Database migration job (Helm hook, runs before app)
+- [x] Seed job (creates single admin user on fresh install)
+- [x] Internal PostgreSQL StatefulSet with pgvector/pg_trgm
+- [x] External PostgreSQL support
+- [x] Valkey subchart integration
+- [x] External Valkey/Redis support
+- [x] ConfigMaps and Secrets with checksum annotations
+- [x] Ingress configuration with TLS support
+- [x] Service Account and RBAC
+- [x] helm-unittest test suites
+- [~] Firecrawl deployment (templates exist but disabled - requires RabbitMQ)
+
 ## Not Started
 
 ### Phase 16: REST API & Swagger
@@ -60,9 +76,6 @@ API namespace with versioning, token auth, Swagger/OpenAPI docs.
 
 ### Phase 17: MCP Server
 Brimming as knowledge base backend for AI assistants. Tools: `retrieve()`, `ask()`, `list_spaces()`.
-
-### Phase 18: Helm Chart Foundation
-Kubernetes deployment with helm-unittest, PostgreSQL/Valkey subcharts.
 
 ### Phase 19: SSO - Social Providers
 Google, Facebook, LinkedIn, GitHub, GitLab via OmniAuth.
