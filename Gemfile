@@ -36,7 +36,7 @@ gem "redcarpet", "~> 3.6"
 gem "rouge", "~> 4.0"
 
 # Document text extraction for article indexing
-gem "pdf-reader", "~> 2.12"  # PDF text extraction
+gem "pdf-reader", "~> 2.15"  # PDF text extraction
 gem "docx", "~> 0.8"         # Word document extraction
 gem "roo", "~> 3.0"          # Excel spreadsheet extraction
 gem "csv"                    # Required by roo (not default in Ruby 3.4+)

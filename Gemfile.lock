@@ -262,7 +262,7 @@ GEM
     parser (3.3.10.0)
       ast (~> 2.4.1)
       racc
-    pdf-reader (2.15.0)
+    pdf-reader (2.15.1)
       Ascii85 (>= 1.0, < 3.0, != 2.0.0)
       afm (>= 0.2.1, < 2)
       hashery (~> 2.0)
@@ -513,7 +513,7 @@ DEPENDENCIES
   omniauth (~> 2.1)
   omniauth-ldap (~> 2.0)
   omniauth-rails_csrf_protection (~> 2.0)
-  pdf-reader (~> 2.12)
+  pdf-reader (~> 2.15)
   pg (~> 1.1)
   propshaft
   puma (>= 5.0)
