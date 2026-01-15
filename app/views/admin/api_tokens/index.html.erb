@@ -1,0 +1,69 @@
+<% content_for(:title) { "API Tokens - Admin - Brimming" } %>
+
+<div class="admin-container">
+  <div class="page-header">
+    <h1>API Tokens</h1>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>About API Tokens:</strong>
+    Users create their own API tokens for programmatic access to Brimming (MCP, REST API, etc.).
+    Each token inherits the permissions of its owner. Use this page to monitor usage and revoke tokens if needed.
+  </div>
+
+  <% if @tokens.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Token Name</th>
+          <th>Created</th>
+          <th>Last Used</th>
+          <th>Expires</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @tokens.each do |token| %>
+          <tr class="<%= 'token-expired' if token.expired? %>">
+            <td>
+              <%= link_to token.user.display_name, user_path(token.user) %>
+              <br><small class="text-muted">@<%= token.user.username %></small>
+            </td>
+            <td><%= token.name %></td>
+            <td><%= time_ago_in_words(token.created_at) %> ago</td>
+            <td>
+              <% if token.last_used_at %>
+                <%= time_ago_in_words(token.last_used_at) %> ago
+              <% else %>
+                <span class="text-muted">Never</span>
+              <% end %>
+            </td>
+            <td>
+              <% if token.expires_at %>
+                <% if token.expired? %>
+                  <span class="badge badge-danger">Expired</span>
+                <% else %>
+                  <%= token.expires_at.strftime("%Y-%m-%d") %>
+                <% end %>
+              <% else %>
+                <span class="text-muted">Never</span>
+              <% end %>
+            </td>
+            <td class="actions-cell">
+              <%= button_to "Revoke", admin_api_token_path(token),
+                            method: :delete,
+                            class: "btn btn-sm btn-danger",
+                            data: { turbo_confirm: "Revoke token '#{token.name}' for #{token.user.display_name}? This cannot be undone." } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="empty-state">
+      <p>No API tokens have been created yet.</p>
+      <p>Users can create tokens from their settings page at <code>/settings/api_tokens</code>.</p>
+    </div>
+  <% end %>
+</div>

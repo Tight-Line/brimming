@@ -69,13 +69,47 @@ Content chunking, chunk embeddings, RAG query pipeline, citation support, prompt
 - [x] helm-unittest test suites
 - [~] Firecrawl deployment (templates exist but disabled - requires RabbitMQ)
 
+### Phase 17: MCP Server `[x]`
+Brimming as knowledge base backend for AI assistants via Model Context Protocol.
+
+- [x] MCP Streamable HTTP transport (spec 2025-06-18)
+- [x] All 9 tools: `list_spaces`, `retrieve`, `ask`, `search`, `get_question`, `get_article`, `list_tags`, `list_questions`, `list_articles`
+- [x] API Token authentication (user-scoped tokens, admin oversight UI)
+- [x] Subscription scoping (`all_spaces`, `space_ids` parameters)
+- [x] Session security (user-bound sessions, sliding expiration)
+- [x] Node.js stdio-to-HTTP bridge for Claude Desktop (`clients/node/`)
+- [x] Admin UI for MCP settings (organization name, server description)
+- [x] Origin validation (DNS rebinding protection)
+
 ## Not Started
 
 ### Phase 16: REST API & Swagger
 API namespace with versioning, token auth, Swagger/OpenAPI docs.
 
-### Phase 17: MCP Server
-Brimming as knowledge base backend for AI assistants. Tools: `retrieve()`, `ask()`, `list_spaces()`.
-
 ### Phase 19: SSO - Social Providers
 Google, Facebook, LinkedIn, GitHub, GitLab via OmniAuth.
+
+### Phase 20: Tag Management
+Full tag lifecycle with AI-assisted tagging.
+
+**Tag Administration**
+- [ ] Space admins can manage tags for their space (CRUD)
+- [ ] Tags have descriptions to guide AI classification
+- [ ] Tags are scoped to individual spaces (not shared)
+- [ ] Tag management UI in space admin section
+
+**AI-Suggested Tags**
+- [ ] Suggest tags when creating/editing questions via UI
+- [ ] Suggest tags when creating/editing articles via UI
+- [ ] AI compares content against tag descriptions to rank suggestions
+- [ ] Users can accept/reject/modify suggested tags
+
+**Auto-Tagging (API/MCP)**
+- [ ] Auto-assign tags for content created via API
+- [ ] Auto-assign tags for content created via MCP (Phase 17)
+- [ ] Background job for bulk re-tagging existing content
+
+**Tag Discovery**
+- [ ] Suggest new tags based on review of untagged content in space
+- [ ] Identify content clusters that lack appropriate tags
+- [ ] Admin review workflow for proposed new tags

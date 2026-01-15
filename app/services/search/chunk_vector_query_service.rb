@@ -16,6 +16,7 @@ module Search
     def initialize(params = {})
       @query = params[:q].to_s.strip
       @space_id = params[:space_id]
+      @space_ids = params[:space_ids] # Array of space IDs (takes precedence over space_id)
       @types = Array(params[:types]).presence || %w[Question Article]
       limit_param = params[:limit].to_i
       @limit = limit_param > 0 ? [ limit_param, MAX_LIMIT ].min : DEFAULT_LIMIT
@@ -102,12 +103,14 @@ module Search
 
     def filtered_out?(chunkable)
       # Filter by space if applicable
-      return false unless @space_id.present?
+      # space_ids takes precedence over space_id
+      effective_space_ids = @space_ids.presence || (@space_id.present? ? [ @space_id.to_i ] : nil)
+      return false unless effective_space_ids.present?
 
       # Only filter Question and Article types by space
       # Other types (if any) pass through without filtering
-      return chunkable.space_id != @space_id.to_i if chunkable.is_a?(Question)
-      return !chunkable.spaces.exists?(id: @space_id) if chunkable.is_a?(Article)
+      return !effective_space_ids.include?(chunkable.space_id) if chunkable.is_a?(Question)
+      return !chunkable.spaces.exists?(id: effective_space_ids) if chunkable.is_a?(Article)
 
       false
     end

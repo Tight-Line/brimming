@@ -39,11 +39,15 @@ Rails.application.routes.draw do
       end
     end
     resource :search_settings, only: [ :show, :update ]
+    resource :mcp_settings, only: [ :show, :update ]
     resources :reader_providers, except: [ :show ] do
       member do
         post :activate
       end
     end
+
+    # API tokens oversight (admins can view/revoke any user's tokens)
+    resources :api_tokens, only: [ :index, :destroy ]
   end
 
   # Email verification (outside settings namespace for simpler URLs)
@@ -67,6 +71,9 @@ Rails.application.routes.draw do
         post :opt_in
       end
     end
+
+    # API tokens for programmatic access (MCP, REST API, etc.)
+    resources :api_tokens, only: [ :index, :create, :destroy ]
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
@@ -171,4 +178,8 @@ Rails.application.routes.draw do
   end
 
   resources :bookmarks, only: [ :index, :create, :update, :destroy ]
+
+  # MCP (Model Context Protocol) endpoint for AI assistants
+  # Uses Streamable HTTP transport (spec version 2025-06-18)
+  match "mcp", to: "mcp#handle", via: [ :get, :post, :delete ]
 end

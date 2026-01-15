@@ -61,7 +61,17 @@
             Search Settings
           <% end %>
 
+          <h4>Integrations</h4>
+          <%= link_to admin_mcp_settings_path, class: "admin-nav-item #{'active' if request.path.start_with?('/admin/mcp_settings')}" do %>
+            <span class="admin-nav-icon">&#9656;</span>
+            MCP Settings
+          <% end %>
+
           <h4>System</h4>
+          <%= link_to admin_api_tokens_path, class: "admin-nav-item #{'active' if request.path.start_with?('/admin/api_tokens')}" do %>
+            <span class="admin-nav-icon">&#9656;</span>
+            API Tokens
+          <% end %>
           <%= link_to "/admin/sidekiq", class: "admin-nav-item", target: "_blank" do %>
             <span class="admin-nav-icon">&#9656;</span>
             Sidekiq

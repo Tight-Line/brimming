@@ -1,0 +1,29 @@
+{
+  "name": "@brimming/mcp-client",
+  "version": "0.1.0",
+  "description": "MCP stdio client for Brimming knowledge base",
+  "main": "src/index.js",
+  "bin": {
+    "brimming-mcp": "src/index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "brimming",
+    "knowledge-base",
+    "claude"
+  ],
+  "author": "Tight Line LLC",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tightline/brimming"
+  }
+}

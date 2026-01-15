@@ -143,11 +143,11 @@ RSpec.describe Search::AiAnswerService do
           expect(result.answer).to eq("Answer from vector search")
         end
 
-        it "passes space_id to vector search when space is provided" do
+        it "passes space_ids to vector search when space is provided" do
           described_class.call(query: "vector content", space: space)
 
           expect(Search::ChunkVectorQueryService).to have_received(:new).with(
-            hash_including(space_id: space.id)
+            hash_including(space_ids: [ space.id ])
           )
         end
       end

@@ -79,6 +79,7 @@ class User < ApplicationRecord
   has_many :space_opt_outs, dependent: :destroy
   has_many :articles, dependent: :destroy
   has_many :bookmarks, dependent: :destroy
+  has_many :api_tokens, dependent: :destroy
 
   # Validations (email handled by Devise's :validatable module)
   validates :username, presence: true,

@@ -1,0 +1,61 @@
+<% content_for(:title) { "MCP Settings - Admin - Brimming" } %>
+
+<div class="admin-page" data-controller="mcp-settings-preview">
+  <header class="admin-page-header">
+    <h1>MCP Settings</h1>
+    <p class="page-description">Configure how your Brimming instance identifies itself to MCP (Model Context Protocol) clients like Claude Desktop.</p>
+  </header>
+
+  <%= form_with url: admin_mcp_settings_path, method: :patch, class: "admin-form" do |f| %>
+    <div class="form-section">
+      <h2>Server Identity</h2>
+
+      <div class="form-group">
+        <%= f.label :organization_name, "Organization Name" %>
+        <%= f.text_field :organization_name,
+            value: @organization_name,
+            class: "form-control",
+            placeholder: "e.g., Acme Corp",
+            data: { mcp_settings_preview_target: "orgName", action: "input->mcp-settings-preview#update" } %>
+        <p class="form-hint">
+          Your organization name. This appears in the server title shown to MCP clients
+          (e.g., "Acme Corp Knowledge Base") and is used to generate the default server description.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :server_description, "Server Description" %>
+        <%= f.text_area :server_description,
+            value: @server_description,
+            rows: 4,
+            class: "form-control",
+            placeholder: "Leave blank to auto-generate from organization name",
+            data: { mcp_settings_preview_target: "description", action: "input->mcp-settings-preview#update" } %>
+        <p class="form-hint">
+          A description of what this knowledge base contains, shown to AI assistants when they connect.
+          This helps the AI understand when to use this tool. Leave blank to use an auto-generated
+          description based on your organization name.
+        </p>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Preview</h2>
+      <p class="form-hint">This is how your server will identify itself to MCP clients:</p>
+
+      <div class="preview-box">
+        <dl class="preview-list">
+          <dt>Server Title</dt>
+          <dd data-mcp-settings-preview-target="previewTitle"><%= McpSetting.server_title %></dd>
+
+          <dt>Server Description</dt>
+          <dd data-mcp-settings-preview-target="previewDescription"><%= McpSetting.server_description %></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <%= f.submit "Save Settings", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

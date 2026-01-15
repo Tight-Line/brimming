@@ -6,66 +6,117 @@
 puts "Creating spaces..."
 
 spaces_data = [
+  # =============================================================================
+  # Technical Spaces
+  # =============================================================================
   {
     name: "Ruby on Rails",
     slug: "ruby-on-rails",
-    description: "Questions about Ruby on Rails web framework, including ActiveRecord, ActionController, and Rails best practices."
+    description: "Ruby on Rails web framework questions: ActiveRecord queries and associations, ActionController request handling, " \
+                 "ActionMailer configuration, Rails routing, Turbo/Hotwire integration, background jobs with Sidekiq, " \
+                 "Rails upgrades, gem compatibility, and Rails-specific best practices. " \
+                 "Use this space for Rails framework questions, not general Ruby language questions."
   },
   {
     name: "JavaScript",
     slug: "javascript",
-    description: "Questions about JavaScript, ES6+, async programming, DOM manipulation, and browser APIs."
+    description: "JavaScript and TypeScript programming: ES6+ features, async/await patterns, Promises, DOM manipulation, " \
+                 "browser APIs, Node.js runtime, npm/yarn package management, bundlers (Webpack, Vite, esbuild), " \
+                 "and popular frameworks like React, Vue, and Angular. " \
+                 "Includes frontend build tooling and JavaScript testing frameworks (Jest, Vitest, Playwright)."
   },
   {
     name: "Python",
     slug: "python",
-    description: "Questions about Python programming, including Django, Flask, data science libraries, and Pythonic practices."
+    description: "Python programming language: Django and Flask web frameworks, FastAPI, data science libraries " \
+                 "(pandas, numpy, scikit-learn), virtual environments, pip/poetry package management, type hints, " \
+                 "async programming with asyncio, and Pythonic idioms. " \
+                 "For ML model training and inference, see the Machine Learning space instead."
   },
   {
     name: "DevOps",
     slug: "devops",
-    description: "Questions about CI/CD, Docker, Kubernetes, infrastructure as code, and deployment strategies."
+    description: "Infrastructure and deployment: CI/CD pipelines (GitHub Actions, GitLab CI, Jenkins), " \
+                 "Docker containerization, Kubernetes orchestration, Helm charts, Terraform/Pulumi IaC, " \
+                 "cloud platforms (AWS, GCP, Azure), monitoring (Prometheus, Grafana, Datadog), " \
+                 "logging (ELK stack, Loki), and GitOps workflows. " \
+                 "Includes deployment strategies, environment configuration, and infrastructure troubleshooting."
   },
   {
     name: "Databases",
     slug: "databases",
-    description: "Questions about SQL, NoSQL, database design, query optimization, and data modeling."
+    description: "Database systems and data modeling: PostgreSQL, MySQL, SQLite for relational databases; " \
+                 "Redis, MongoDB, DynamoDB for NoSQL; query optimization and indexing strategies; " \
+                 "schema design and migrations; connection pooling; replication and sharding; " \
+                 "backup and recovery procedures. " \
+                 "Use this for database-specific questions, not ORM questions (those belong in the relevant framework space)."
   },
   {
     name: "Security",
     slug: "security",
-    description: "Questions about application security, authentication, authorization, and secure coding practices."
+    description: "Application and infrastructure security: authentication protocols (OAuth, OIDC, SAML, LDAP), " \
+                 "authorization patterns (RBAC, ABAC), secure coding practices (OWASP Top 10), " \
+                 "secrets management (Vault, AWS Secrets Manager), SSL/TLS configuration, " \
+                 "vulnerability scanning, penetration testing, security compliance (SOC2, HIPAA), " \
+                 "and incident response procedures. " \
+                 "For company security policies (badge access, etc.), see Building & Facilities instead."
   },
   {
     name: "Architecture",
     slug: "architecture",
-    description: "Questions about software architecture, design patterns, microservices, and system design."
+    description: "Software architecture and system design: microservices vs monolith trade-offs, " \
+                 "API design (REST, GraphQL, gRPC), event-driven architecture, message queues (Kafka, RabbitMQ), " \
+                 "caching strategies, domain-driven design, CQRS/Event Sourcing patterns, " \
+                 "scalability and high availability, distributed systems concepts, and technical decision records. " \
+                 "Use for architectural discussions that span multiple technologies or teams."
   },
   {
     name: "Testing",
     slug: "testing",
-    description: "Questions about unit testing, integration testing, TDD, and testing frameworks."
+    description: "Software testing strategies and tools: unit testing, integration testing, end-to-end testing, " \
+                 "test-driven development (TDD), behavior-driven development (BDD), " \
+                 "testing frameworks (RSpec, pytest, Jest, Cypress, Playwright), " \
+                 "mocking and stubbing, test coverage, CI test pipelines, flaky test debugging, " \
+                 "and quality assurance processes. " \
+                 "For framework-specific testing (e.g., Rails request specs), the framework space may be more relevant."
   },
   # Empty spaces (no questions yet)
   {
     name: "Rust",
     slug: "rust",
-    description: "Questions about Rust programming language, memory safety, ownership, and systems programming."
+    description: "Rust programming language: ownership and borrowing, lifetimes, the borrow checker, " \
+                 "async Rust with Tokio, error handling with Result/Option, traits and generics, " \
+                 "Cargo package management, FFI and unsafe code, WebAssembly compilation, " \
+                 "and systems programming patterns. " \
+                 "This space is newly created and accepting questions."
   },
   {
     name: "Go",
     slug: "go",
-    description: "Questions about Go (Golang), concurrency patterns, goroutines, and building scalable services."
+    description: "Go (Golang) programming: goroutines and channels, concurrency patterns, " \
+                 "the Go standard library, interface-based design, error handling idioms, " \
+                 "Go modules and versioning, cross-compilation, profiling and optimization, " \
+                 "and building CLI tools and microservices. " \
+                 "This space is newly created and accepting questions."
   },
   {
     name: "Machine Learning",
     slug: "machine-learning",
-    description: "Questions about ML algorithms, neural networks, training models, and AI applications."
+    description: "Machine learning and AI: model training and evaluation, neural network architectures, " \
+                 "PyTorch and TensorFlow frameworks, LLMs and prompt engineering, RAG pipelines, " \
+                 "embeddings and vector databases, MLOps and model deployment, " \
+                 "data preprocessing and feature engineering, hyperparameter tuning, " \
+                 "and AI/ML best practices. " \
+                 "For general Python questions, use the Python space instead."
   },
   {
     name: "Mobile Development",
     slug: "mobile-development",
-    description: "Questions about iOS, Android, React Native, Flutter, and cross-platform mobile development."
+    description: "Mobile application development: iOS with Swift/SwiftUI, Android with Kotlin/Jetpack Compose, " \
+                 "cross-platform frameworks (React Native, Flutter), mobile CI/CD, " \
+                 "app store submission and review processes, push notifications, " \
+                 "mobile-specific UX patterns, offline functionality, and mobile performance optimization. " \
+                 "This space is newly created and accepting questions."
   },
   # =============================================================================
   # Business/Non-Technical Spaces
@@ -73,42 +124,80 @@ spaces_data = [
   {
     name: "Human Resources",
     slug: "human-resources",
-    description: "Questions about HR policies, benefits, onboarding, performance reviews, PTO, and employee relations."
+    description: "Company HR policies and employee matters: benefits enrollment (health, dental, 401k), " \
+                 "PTO requests and leave policies, onboarding procedures for new hires, " \
+                 "performance review process and timelines, compensation and promotion guidelines, " \
+                 "workplace conduct policies, harassment reporting, employee handbook questions, " \
+                 "and HR contact information. " \
+                 "For general career advice or industry practices, consult external resources instead."
   },
   {
     name: "Building & Facilities",
     slug: "facilities",
-    description: "Questions about office facilities, building maintenance, HVAC, security badges, desk assignments, and workspace issues."
+    description: "Office facilities and building operations: security badge access and replacements, " \
+                 "desk and office assignments, HVAC and temperature issues, building maintenance requests, " \
+                 "after-hours building access, fire safety and emergency procedures, " \
+                 "accessibility accommodations, cleaning and janitorial services, " \
+                 "and facilities contact information. " \
+                 "For parking and commuting, see the Parking & Commuting space."
   },
   {
     name: "Parking & Commuting",
     slug: "parking",
-    description: "Questions about parking permits, garage access, commuter benefits, bike storage, and transportation options."
+    description: "Parking and transportation: parking permit applications and renewals, garage access cards, " \
+                 "visitor parking procedures, commuter benefits and transit subsidies, " \
+                 "bike storage and shower facilities, carpool and vanpool programs, " \
+                 "electric vehicle charging stations, and parking enforcement policies. " \
+                 "For building access and security badges, see Building & Facilities."
   },
   {
     name: "Travel & Expenses",
     slug: "travel",
-    description: "Questions about business travel policies, expense reports, booking procedures, per diem rates, and reimbursements."
+    description: "Business travel and expense management: travel booking procedures and preferred vendors, " \
+                 "expense report submission (Concur, Expensify, etc.), per diem rates by location, " \
+                 "corporate credit card policies, reimbursement timelines, " \
+                 "travel approval workflows, international travel requirements (visas, vaccinations), " \
+                 "and travel safety guidelines. " \
+                 "For company financial policies beyond travel, see Finance & Accounting."
   },
   {
     name: "Product Management",
     slug: "product-management",
-    description: "Questions about product strategy, roadmaps, feature prioritization, user research, and product lifecycle management."
+    description: "Product strategy and management: product roadmap planning and prioritization, " \
+                 "feature request processes, user research and customer feedback, " \
+                 "product requirements documents (PRDs), success metrics and KPIs, " \
+                 "competitive analysis, product launch checklists, stakeholder communication, " \
+                 "and cross-functional collaboration with engineering and design. " \
+                 "For project execution and timelines, see Project Management."
   },
   {
     name: "Project Management",
     slug: "project-management",
-    description: "Questions about project planning, Agile methodologies, sprint management, resource allocation, and delivery timelines."
+    description: "Project planning and execution: Agile and Scrum methodologies, sprint planning and retrospectives, " \
+                 "Jira/Asana/Linear workflow best practices, resource allocation and capacity planning, " \
+                 "project status reporting, risk management, dependency tracking, " \
+                 "cross-team coordination, and delivery timeline management. " \
+                 "For product strategy and what to build, see Product Management."
   },
   {
     name: "Finance & Accounting",
     slug: "finance",
-    description: "Questions about budgets, purchase orders, invoice processing, financial reporting, and accounting procedures."
+    description: "Financial operations and accounting: budget requests and approval processes, " \
+                 "purchase order creation and vendor setup, invoice submission and payment timelines, " \
+                 "financial reporting and month-end close, cost center codes and GL accounts, " \
+                 "capital expenditure requests, contract and NDA processes, " \
+                 "and accounting policy questions. " \
+                 "For travel expenses specifically, see Travel & Expenses."
   },
   {
     name: "Office Services",
     slug: "office-services",
-    description: "Questions about office supplies, mail services, conference room booking, catering, and administrative support."
+    description: "Administrative support and office operations: office supply requests and ordering, " \
+                 "mail and package delivery procedures, conference room booking and AV equipment, " \
+                 "catering and event support, visitor registration and guest WiFi, " \
+                 "printing and copying services, office moves and desk setup, " \
+                 "and general administrative assistance. " \
+                 "For building maintenance issues, see Building & Facilities."
   }
 ]
 

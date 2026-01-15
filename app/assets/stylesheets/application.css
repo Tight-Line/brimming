@@ -3921,6 +3921,7 @@ pre.highlight.text::before { content: ""; }
   background: var(--white);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  padding: 1.5rem;
 }
 
 .form-section {
@@ -4357,4 +4358,174 @@ pre.highlight.text::before { content: ""; }
 
 .citation-source-link:hover {
   text-decoration: underline;
+}
+
+/* ==========================================================================
+   API Tokens Page
+   ========================================================================== */
+
+/* Token Created Success Alert */
+.token-created {
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.token-created h3 {
+  color: #155724;
+  font-size: 1rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.token-created > p {
+  color: #155724;
+  font-size: 0.875rem;
+  margin: 0 0 1rem 0;
+}
+
+.token-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--white);
+  border: 1px solid #c3e6cb;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+}
+
+.token-display code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  color: #155724;
+  flex: 1;
+  word-break: break-all;
+}
+
+/* Token List */
+.token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.token-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.token-item.token-expired {
+  background: #f8f9fa;
+  opacity: 0.75;
+}
+
+.token-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.token-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text-color);
+  margin-bottom: 0.375rem;
+}
+
+.token-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.token-meta span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.token-badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.token-badge-expired {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.token-actions {
+  flex-shrink: 0;
+}
+
+/* Code blocks in settings pages */
+.form-section pre {
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+.form-section pre code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  color: var(--text-color);
+  background: none;
+  padding: 0;
+}
+
+.form-section code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  background: var(--background-color);
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+}
+
+.form-section h3 {
+  font-size: 1rem;
+  margin: 1.5rem 0 0.5rem 0;
+  color: var(--text-color);
+}
+
+/* Preview Box */
+.preview-box {
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+
+.preview-list {
+  margin: 0;
+}
+
+.preview-list dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.preview-list dd {
+  margin: 0 0 1rem 0;
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+.preview-list dd:last-child {
+  margin-bottom: 0;
 }

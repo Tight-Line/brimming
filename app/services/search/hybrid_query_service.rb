@@ -21,6 +21,7 @@ module Search
     def initialize(params = {})
       @query = params[:q].to_s.strip
       @space_id = params[:space_id]
+      @space_ids = params[:space_ids] # Array of space IDs (takes precedence over space_id)
       @user_id = params[:user_id]
       @tags = Array(params[:tags]).reject(&:blank?)
       @sort = params[:sort] || "relevance"
@@ -29,7 +30,7 @@ module Search
     end
 
     def call
-      return empty_result(:none) if @query.blank? && @tags.empty? && @space_id.blank? && @user_id.blank?
+      return empty_result(:none) if @query.blank? && @tags.empty? && @space_id.blank? && @space_ids.blank? && @user_id.blank?
 
       # For non-relevance sorts, just use keyword search
       return keyword_only_search if @sort != "relevance" || @query.blank?
@@ -68,6 +69,7 @@ module Search
       vector_service = ChunkVectorQueryService.new(
         q: @query,
         space_id: @space_id,
+        space_ids: @space_ids,
         types: %w[Question Article],
         limit: @per_page * 3
       )
@@ -83,7 +85,12 @@ module Search
       scope = Question.not_deleted.includes(:user, :space, :tags, :answers)
 
       # Apply filters
-      scope = scope.where(space_id: @space_id) if @space_id.present?
+      # space_ids takes precedence over space_id
+      if @space_ids.present?
+        scope = scope.where(space_id: @space_ids)
+      elsif @space_id.present?
+        scope = scope.where(space_id: @space_id)
+      end
       scope = scope.where(user_id: @user_id) if @user_id.present?
       scope = apply_tag_filter(scope) if @tags.present?
 

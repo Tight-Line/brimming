@@ -1,0 +1,114 @@
+<% content_for :title, "API Tokens" %>
+
+<div class="settings-page">
+  <div class="settings-header">
+    <h1>API Tokens</h1>
+    <p class="settings-description">
+      Create tokens for programmatic access to Brimming. Use these with the MCP protocol
+      for AI assistants like Claude Desktop, or with the REST API.
+    </p>
+  </div>
+
+  <% if flash[:new_token].present? %>
+    <div class="alert alert-success token-created">
+      <h3>Token Created Successfully</h3>
+      <p>Copy your token now. You won't be able to see it again!</p>
+      <div class="token-display">
+        <code id="new-token"><%= flash[:new_token] %></code>
+        <button type="button" class="btn btn-small btn-secondary" onclick="copyToken()">Copy</button>
+      </div>
+    </div>
+    <script>
+      function copyToken() {
+        const token = document.getElementById('new-token').textContent;
+        navigator.clipboard.writeText(token);
+      }
+    </script>
+  <% end %>
+
+  <div class="form-section">
+    <h2>Create New Token</h2>
+
+    <%= form_with model: @new_token, url: settings_api_tokens_path, class: "settings-form" do |f| %>
+      <% if @new_token.errors.any? %>
+        <div class="form-errors">
+          <ul>
+            <% @new_token.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.label :name, "Token Name" %>
+        <%= f.text_field :name, class: "form-input", placeholder: "e.g., Claude Desktop, My Script", required: true %>
+        <p class="form-hint">A descriptive name to help you identify this token.</p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :expires_at, "Expiration (optional)" %>
+        <%= f.date_field :expires_at, class: "form-input", min: Date.tomorrow.to_s %>
+        <p class="form-hint">Leave blank for a token that never expires.</p>
+      </div>
+
+      <div class="form-actions">
+        <%= f.submit "Create Token", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="form-section">
+    <h2>Your Tokens</h2>
+
+    <% if @tokens.empty? %>
+      <div class="empty-state">
+        <p>You haven't created any API tokens yet.</p>
+      </div>
+    <% else %>
+      <div class="token-list">
+        <% @tokens.each do |token| %>
+          <div class="token-item <%= 'token-expired' if token.expired? %>">
+            <div class="token-info">
+              <span class="token-name"><%= token.name %></span>
+              <div class="token-meta">
+                <span>Created <%= time_ago_in_words(token.created_at) %> ago</span>
+                <% if token.last_used_at %>
+                  <span>Last used <%= time_ago_in_words(token.last_used_at) %> ago</span>
+                <% else %>
+                  <span>Never used</span>
+                <% end %>
+                <% if token.expires_at %>
+                  <% if token.expired? %>
+                    <span class="token-badge token-badge-expired">Expired <%= time_ago_in_words(token.expires_at) %> ago</span>
+                  <% else %>
+                    <span>Expires <%= time_ago_in_words(token.expires_at) %></span>
+                  <% end %>
+                <% else %>
+                  <span>Never expires</span>
+                <% end %>
+              </div>
+            </div>
+            <div class="token-actions">
+              <%= button_to "Revoke",
+                  settings_api_token_path(token),
+                  method: :delete,
+                  class: "btn btn-small btn-danger",
+                  data: { turbo_confirm: "Revoke token '#{token.name}'? This cannot be undone." } %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="form-section">
+    <h2>Usage</h2>
+    <p>Include your token in API requests using the <code>Authorization</code> header:</p>
+    <pre><code>Authorization: Bearer YOUR_TOKEN</code></pre>
+
+    <h3>MCP Endpoint</h3>
+    <p>For AI assistants using the Model Context Protocol:</p>
+    <pre><code><%= request.base_url %>/mcp</code></pre>
+  </div>
+</div>

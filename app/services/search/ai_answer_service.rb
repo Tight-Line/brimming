@@ -25,9 +25,10 @@ module Search
       end
     end
 
-    def initialize(query:, space: nil, chunk_limit: nil)
+    def initialize(query:, space: nil, space_ids: nil, chunk_limit: nil)
       @query = query
       @space = space
+      @space_ids = space_ids # Array of space IDs (takes precedence over space)
       @chunk_limit = chunk_limit || effective_chunk_limit
     end
 
@@ -52,7 +53,7 @@ module Search
 
     private
 
-    attr_reader :query, :space, :chunk_limit
+    attr_reader :query, :space, :space_ids, :chunk_limit
 
     def retrieve_chunks
       return [] if query.blank?
@@ -68,7 +69,7 @@ module Search
       service = ChunkVectorQueryService.new(
         q: query,
         limit: chunk_limit,
-        space_id: space&.id
+        space_ids: effective_space_ids
       )
       result = service.call
 
@@ -82,10 +83,12 @@ module Search
       # Fallback to ILIKE search on chunk content
       scope = Chunk.includes(:chunkable)
 
-      if space
-        # Filter to chunks belonging to content in this space
-        article_ids = space.articles.pluck(:id)
-        question_ids = space.questions.pluck(:id)
+      filter_space_ids = effective_space_ids
+      if filter_space_ids.present?
+        # Filter to chunks belonging to content in these spaces
+        spaces = Space.where(id: filter_space_ids)
+        article_ids = Article.joins(:spaces).where(spaces: { id: filter_space_ids }).pluck(:id)
+        question_ids = Question.where(space_id: filter_space_ids).pluck(:id)
 
         scope = scope.where(
           "(chunkable_type = 'Article' AND chunkable_id IN (?)) OR " \
@@ -98,6 +101,15 @@ module Search
       scope.where("content ILIKE ?", "%#{sanitize_like(query)}%")
            .limit(chunk_limit)
            .to_a
+    end
+
+    # Returns effective space IDs for filtering
+    # space_ids takes precedence over space
+    def effective_space_ids
+      return space_ids if space_ids.present?
+      return [ space.id ] if space.present?
+
+      nil
     end
 
     def generate_answer(chunks)

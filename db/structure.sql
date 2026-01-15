@@ -270,6 +270,41 @@ ALTER SEQUENCE brimming.answers_id_seq OWNED BY brimming.answers.id;
 
 
 --
+-- Name: api_tokens; Type: TABLE; Schema: brimming; Owner: -
+--
+
+CREATE TABLE brimming.api_tokens (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    token character varying NOT NULL,
+    name character varying,
+    last_used_at timestamp(6) without time zone,
+    expires_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: api_tokens_id_seq; Type: SEQUENCE; Schema: brimming; Owner: -
+--
+
+CREATE SEQUENCE brimming.api_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: api_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: brimming; Owner: -
+--
+
+ALTER SEQUENCE brimming.api_tokens_id_seq OWNED BY brimming.api_tokens.id;
+
+
+--
 -- Name: ar_internal_metadata; Type: TABLE; Schema: brimming; Owner: -
 --
 
@@ -756,6 +791,39 @@ CREATE SEQUENCE brimming.llm_providers_id_seq
 --
 
 ALTER SEQUENCE brimming.llm_providers_id_seq OWNED BY brimming.llm_providers.id;
+
+
+--
+-- Name: mcp_settings; Type: TABLE; Schema: brimming; Owner: -
+--
+
+CREATE TABLE brimming.mcp_settings (
+    id bigint NOT NULL,
+    key character varying NOT NULL,
+    value text,
+    description character varying,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: mcp_settings_id_seq; Type: SEQUENCE; Schema: brimming; Owner: -
+--
+
+CREATE SEQUENCE brimming.mcp_settings_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: mcp_settings_id_seq; Type: SEQUENCE OWNED BY; Schema: brimming; Owner: -
+--
+
+ALTER SEQUENCE brimming.mcp_settings_id_seq OWNED BY brimming.mcp_settings.id;
 
 
 --
@@ -1328,6 +1396,13 @@ ALTER TABLE ONLY brimming.answers ALTER COLUMN id SET DEFAULT nextval('brimming.
 
 
 --
+-- Name: api_tokens id; Type: DEFAULT; Schema: brimming; Owner: -
+--
+
+ALTER TABLE ONLY brimming.api_tokens ALTER COLUMN id SET DEFAULT nextval('brimming.api_tokens_id_seq'::regclass);
+
+
+--
 -- Name: article_spaces id; Type: DEFAULT; Schema: brimming; Owner: -
 --
 
@@ -1416,6 +1491,13 @@ ALTER TABLE ONLY brimming.ldap_servers ALTER COLUMN id SET DEFAULT nextval('brim
 --
 
 ALTER TABLE ONLY brimming.llm_providers ALTER COLUMN id SET DEFAULT nextval('brimming.llm_providers_id_seq'::regclass);
+
+
+--
+-- Name: mcp_settings id; Type: DEFAULT; Schema: brimming; Owner: -
+--
+
+ALTER TABLE ONLY brimming.mcp_settings ALTER COLUMN id SET DEFAULT nextval('brimming.mcp_settings_id_seq'::regclass);
 
 
 --
@@ -1564,6 +1646,14 @@ ALTER TABLE ONLY brimming.answers
 
 
 --
+-- Name: api_tokens api_tokens_pkey; Type: CONSTRAINT; Schema: brimming; Owner: -
+--
+
+ALTER TABLE ONLY brimming.api_tokens
+    ADD CONSTRAINT api_tokens_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ar_internal_metadata ar_internal_metadata_pkey; Type: CONSTRAINT; Schema: brimming; Owner: -
 --
 
@@ -1673,6 +1763,14 @@ ALTER TABLE ONLY brimming.ldap_servers
 
 ALTER TABLE ONLY brimming.llm_providers
     ADD CONSTRAINT llm_providers_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: mcp_settings mcp_settings_pkey; Type: CONSTRAINT; Schema: brimming; Owner: -
+--
+
+ALTER TABLE ONLY brimming.mcp_settings
+    ADD CONSTRAINT mcp_settings_pkey PRIMARY KEY (id);
 
 
 --
@@ -1906,6 +2004,20 @@ CREATE INDEX index_answers_on_user_id ON brimming.answers USING btree (user_id);
 --
 
 CREATE INDEX index_answers_on_vote_score ON brimming.answers USING btree (vote_score);
+
+
+--
+-- Name: index_api_tokens_on_token; Type: INDEX; Schema: brimming; Owner: -
+--
+
+CREATE UNIQUE INDEX index_api_tokens_on_token ON brimming.api_tokens USING btree (token);
+
+
+--
+-- Name: index_api_tokens_on_user_id; Type: INDEX; Schema: brimming; Owner: -
+--
+
+CREATE INDEX index_api_tokens_on_user_id ON brimming.api_tokens USING btree (user_id);
 
 
 --
@@ -2249,6 +2361,13 @@ CREATE UNIQUE INDEX index_llm_providers_on_name ON brimming.llm_providers USING 
 --
 
 CREATE INDEX index_llm_providers_on_provider_type ON brimming.llm_providers USING btree (provider_type);
+
+
+--
+-- Name: index_mcp_settings_on_key; Type: INDEX; Schema: brimming; Owner: -
+--
+
+CREATE UNIQUE INDEX index_mcp_settings_on_key ON brimming.mcp_settings USING btree (key);
 
 
 --
@@ -3007,12 +3126,22 @@ ALTER TABLE ONLY brimming.ldap_group_mapping_spaces
 
 
 --
+-- Name: api_tokens fk_rails_f16b5e0447; Type: FK CONSTRAINT; Schema: brimming; Owner: -
+--
+
+ALTER TABLE ONLY brimming.api_tokens
+    ADD CONSTRAINT fk_rails_f16b5e0447 FOREIGN KEY (user_id) REFERENCES brimming.users(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO brimming,public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260114122304'),
+('20260114071143'),
 ('20251212171506'),
 ('20251212144845'),
 ('20251212144830'),
